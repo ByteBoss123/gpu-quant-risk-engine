@@ -30,8 +30,24 @@ buffer (81% of peak), and generating normals in-register removed that buffer ent
 **Full chain (all 2,617 contracts, 43.9 billion path-steps):** v4 runs in 314.6 ms on one T4 and 158.3 ms on two
 (1.99x scaling, options split across devices on separate host threads).
 
-The GPU-vs-CPU ratio (about 1,400x for v4) is not like for like: the GPU path is float32 with fast-math and the CPU
-baseline is float64 on 4 vCPUs. The within-GPU ladder above is the cleaner comparison.
+The 1,400x figure against the C++ engine above is not like for like (float64 CPU vs float32 GPU). The plain-C engine
+below is the fair CPU comparison.
+
+### CPU architecture ladder: plain C11, scalar vs AVX2 SIMD vs OpenMP (`src/cpu_simd.c`)
+Same estimators in float32, written for the CPU: paths in structure-of-arrays blocks of 1,024 (three 4 KB arrays that stay
+in L1), a stateless counter-based hash RNG (nested lowbias32 + Box-Muller) so every SIMD lane draws its own numbers with
+integer vector ops, and glibc libmvec 8-wide AVX2 `expf`/`logf`/`sinf`/`cosf` (`-fopt-info-vec` confirms 32-byte vectorization).
+
+| Build (256 contracts, 2^18 paths, 64 fixings) | Time | Path-steps/s | vs scalar |
+|---|---:|---:|---:|
+| scalar, 1 core (`-fno-tree-vectorize`) | 104.8 s | 4.1e7 | 1.0x |
+| AVX2 SIMD, 1 core | 16.2 s | 2.6e8 | 6.5x |
+| AVX2 SIMD + OpenMP, 4 vCPUs | 6.0 s | 7.2e8 | 17.5x |
+| GPU v4, same session | 35.6 ms | 1.2e11 | **169x vs the 4-core SIMD build** |
+
+The C engine passes the same QuantLib check (max |z| 1.13). A first version keyed its RNG as `path*A ^ step*B`, which
+let different (path, step) pairs collide and duplicated draws across paths; QuantLib caught it (max |z| 10.8) and the
+nested hash fixed it.
 
 ### Correctness
 - **QuantLib cross-check** (24 chain contracts, 64 daily fixings, 2^20 paths): the discrete geometric-Asian closed
@@ -95,3 +111,5 @@ make ARCH=sm_75                    # T4; sm_80 A100, sm_90 H100
 python python/validate_quantlib.py compare results/full.csv   # after `make` on the validation set
 ```
 Or upload the repo as a Kaggle dataset and run `notebooks/kaggle_t4_run.ipynb` (GPU T4 x2, Internet on).
+
+Related: [gpu-strategy-backtester](https://github.com/ByteBoss123/gpu-strategy-backtester) (CUDA parameter sweep of systematic strategies) and [gpu-portfolio-optimizer](https://github.com/ByteBoss123/gpu-portfolio-optimizer) (batched mean-variance optimization).

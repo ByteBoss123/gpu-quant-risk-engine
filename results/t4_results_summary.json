@@ -1,0 +1,47 @@
+{
+  "hardware": "Kaggle, 2x NVIDIA Tesla T4 (15 GB), CUDA 13.0, 4-vCPU Intel Xeon @ 2.00GHz",
+  "mc_ladder_256_contracts_262144_paths_64_fixings": {
+    "v0_pregen_pathmajor_atomics": {"kernel_ms": 636.6359, "path_steps_per_s": 6.746348e9, "achieved_GBs": 26.99},
+    "v1_pregen_coalesced_atomics": {"kernel_ms": 635.3256, "path_steps_per_s": 6.760261e9, "achieved_GBs": 27.04},
+    "v2_coalesced_block_reduction": {"kernel_ms": 66.1034, "path_steps_per_s": 6.497351e10, "achieved_GBs": 259.89, "pct_of_T4_320GBs_spec": 81.2},
+    "v3_fused_philox": {"kernel_ms": 55.9799, "path_steps_per_s": 7.672334e10},
+    "v4_antithetic_fastmath": {"kernel_ms": 31.0948, "path_steps_per_s": 1.38125e11, "speedup_vs_v0": 20.47},
+    "cpu_cpp_4_threads_float64": {"seconds": 44.9307, "path_steps_per_s": 9.55591e7}
+  },
+  "full_chain_2617_contracts": {
+    "v3_1gpu_ms": 569.3923, "v3_2gpu_ms": 285.6534,
+    "v4_1gpu_ms": 314.6135, "v4_2gpu_ms": 158.2726, "v4_2gpu_scaling": 1.99
+  },
+  "validation_vs_quantlib_24_contracts_1048576_paths": {
+    "closed_form_geo_asian_max_abs_err_usd": 6.23e-7,
+    "asian_cv_max_abs_z": {"v0": 1.631, "v1": 1.283, "v2": 1.283, "v3": 0.766, "v4": 0.705, "cpu": 1.718},
+    "asian_cv_mean_abs_z": {"v0": 0.516, "v1": 0.572, "v2": 0.572, "v3": 0.263, "v4": 0.275, "cpu": 0.714},
+    "euro_vs_black_scholes_max_abs_z": {"v0": 1.004, "v1": 0.897, "v2": 0.897, "v3": 0.557, "v4": 1.495, "cpu": 2.079}
+  },
+  "gpu_v4_vs_cpu_256_contracts": {
+    "contracts_priced_over_5c": 169, "max_abs_z": 2.0, "mean_abs_z": 0.758, "share_within_2se": 0.994,
+    "median_rel_diff": 1.6e-5, "max_rel_diff": 1.49e-3,
+    "note": "sub-5-cent deep-OTM contracts excluded: their standard errors round to ~0 at 6 decimals, making z undefined"
+  },
+  "control_variate_variance_reduction_median": 1189.5,
+  "var_1048576_scenarios_30_assets_512_options": {
+    "r0_global_book": {"reval_ms": 28.6515, "total_ms": 33.4933},
+    "r1_constant_memory_book": {"reval_ms": 37.542, "total_ms": 43.4098},
+    "r2_constant_plus_precomputed_invariants": {"reval_ms": 25.3054, "total_ms": 31.3697, "option_revals_per_s": 2.121569e10},
+    "gpu_var99_usd": 397921.66, "gpu_es975_usd": 399984.53,
+    "numpy_cpu_float64": {"seconds": 71.2628, "var99_usd": 398781.57, "es975_usd": 401071.14, "option_revals_per_s": 7.533673e6},
+    "replay_vs_float64_max_abs_diff_usd": 1.72, "cov_frobenius_rel_err_200k_sample": 0.00666,
+    "stock_sleeve_only_parametric_var99_usd": 575047.96
+  },
+  "ml": {
+    "har_ols_test_r2": 0.5635,
+    "xgboost": {"cpu_test_r2": 0.5708, "gpu_test_r2": 0.5689, "fixed_1000x_depth8_fit_s": {"cpu_4_threads": 2.914, "cuda": 2.182}, "speedup": 1.34},
+    "cnn": {"test_r2_pytorch_fp32": 0.5960, "train_seconds_gpu": 5.56},
+    "tensorrt_version": "11.5.0.63",
+    "inference_batch4096_per_s": {"pytorch_fp32": 304269, "pytorch_amp_fp16": 578187, "tensorrt_fp32": 713881},
+    "latency_b1_ms": {"pytorch_fp32": 0.409, "pytorch_amp_fp16": 1.026, "tensorrt_fp32": 0.264},
+    "tensorrt_fp32_test_r2": 0.5960, "tensorrt_fp32_max_abs_pred_diff": 1.07e-6,
+    "tensorrt_fp16_int8": "not built: TensorRT 11 removed BuilderFlag.FP16/INT8 (strongly typed networks); needs an FP16 ONNX export or explicit Q/DQ quantization"
+  },
+  "profiling": {"nsys": "ran (results/nsys_v4.nsys-rep on Kaggle)", "ncu": "blocked on Kaggle: ERR_NVGPUCTRPERM (no GPU performance-counter permission)"}
+}

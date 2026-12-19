@@ -3,3 +3,5 @@ __pycache__/
 *.onnx
 *.nsys-rep
 *.sqlite
+inputs/bt/
+inputs/po/
